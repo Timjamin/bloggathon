@@ -13,7 +13,7 @@
 
 * {
     box-sizing: border-box;
-    font: 17px/1.7 Verdana, Georgia, "Times New Roman", serif;
+    font-family: Verdana, Georgia, "Times New Roman", serif;
 }
 
 body {
