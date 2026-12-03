@@ -1,0 +1,4 @@
+flask
+flask_sqlalchemy
+datetime
+argon2-cffi
