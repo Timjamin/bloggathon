@@ -4,10 +4,11 @@ from sqlalchemy import inspect, text
 import time
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
+import secrets
 
 app = Flask(__name__)
 
-app.secret_key = '********' # old faithful, but im still not sure what this really does
+app.secret_key = secrets.token_hex(32) # Generate new random key on each boot
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///blogarchy.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
