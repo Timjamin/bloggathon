@@ -1,9 +1,8 @@
 # bloggathon site
 
 known problems with the site (that im not gonna fix):
-- major xss in every post
-- no script stripping
-- every problem that comes from trusting the user with raw html and no sanitizing
+- auth is probably quite easily bypassable
+- only sanitization is the stuff that comes built in from jinja
 
 
 feature list:
