@@ -1,7 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
-import time
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 import secrets
@@ -69,7 +68,10 @@ with app.app_context():
 def inject_nav_user():
     user_id = session.get("user_id")
     nav_user = db.session.get(User, user_id) if user_id else None
-    context = {"nav_user": nav_user}
+    context = {
+        "nav_user": nav_user,
+        "recent_blogs": Blog.query.order_by(Blog.created.desc(), Blog.id.desc()).all(),
+    }
     if request.endpoint != "profile":
         context["site_stats"] = {
             "blogposts": Blog.query.count(),
@@ -225,7 +227,7 @@ def profile(user_id):
         db.session.commit()
         return redirect(url_for("profile", user_id=user.id))
 
-    blogs = Blog.query.filter_by(userID=user.id).order_by(Blog.created.desc()).all()
+    blogs = Blog.query.order_by(Blog.created.desc()).all()
     return render_template("profile.html", user=user, blogs=blogs)
 
 if __name__ == "__main__":

@@ -52,6 +52,8 @@
                     <li>
                         <a href="{{ url_for('view_post', blog_id=blog.id) }}">{{ blog.title }}</a>
                     </li>
+                {% else %}
+                    <li>No blogposts yet.</li>
                 {% endfor %}
             </ul>
         </aside>
