@@ -10,7 +10,7 @@ app = Flask(__name__)
 
 app.secret_key = secrets.token_hex(32) # Generate new random key on each boot
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///blogarchy.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///bloggathon.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
