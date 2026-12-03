@@ -13,7 +13,7 @@
     <ul>
         {% for blog in blogs %}
             <li>
-                <a href="{{ url_for('view_post', blog_id=blog.id) }}">{{ blog.content | truncate(80, true) }}</a>
+                <a href="{{ url_for('view_post', blog_id=blog.id) }}">{{ blog.title | truncate(80, true) }}</a>
                 {% if nav_user and nav_user.id == user.id %}
                     <form action="{{ url_for('delete_post', blog_id=blog.id) }}" method="post" style="display: inline;">
                         <button type="submit">Delete</button>

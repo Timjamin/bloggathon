@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <h1>Blog post</h1>
+    <h1>{{ blog.title }}</h1>
     <p>{{ blog.content }}</p>
     <p>Author: {{ author.user if author else "Unknown user" }}</p>
     <p>Created at: {{ blog.created }}</p>

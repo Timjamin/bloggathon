@@ -39,6 +39,7 @@ class User(db.Model):
 class Blog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     userID = db.Column(db.Integer, nullable=False)
+    title = db.Column(db.String(200), nullable=False, default="Untitled")
     content = db.Column(db.Text, nullable=False)
     created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
 
@@ -53,6 +54,15 @@ with app.app_context():
     db.create_all()
     user_columns = {column["name"] for column in inspect(db.engine).get_columns(User.__tablename__)}
     table_name = db.engine.dialect.identifier_preparer.quote(User.__tablename__)
+    blog_columns = {column["name"] for column in inspect(db.engine).get_columns(Blog.__tablename__)}
+    if "title" not in blog_columns:
+        db.session.execute(
+            text(
+                f"ALTER TABLE {Blog.__tablename__} "
+                "ADD COLUMN title VARCHAR(200) NOT NULL DEFAULT 'Untitled'"
+            )
+        )
+        db.session.commit()
 
 @app.context_processor
 def inject_nav_user():
@@ -117,11 +127,16 @@ def post():
         return "You must be logged in to post", 401
 
     if request.method == "POST":
+        title = request.form.get("title", "").strip()
         content = request.form.get("content", "").strip()
+        if not title:
+            return "Post title cannot be empty", 400
+        if len(title) > 200:
+            return "Post title must be 200 characters or fewer", 400
         if not content:
             return "Post cannot be empty", 400
 
-        new_blog = Blog(userID=user_id, content=content)
+        new_blog = Blog(userID=user_id, title=title, content=content)
         db.session.add(new_blog)
         db.session.commit()
 
