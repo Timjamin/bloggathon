@@ -1,8 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
-from datetime import datetime, timezone
-import time # just for unix timestamp lol
+import time
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 
@@ -21,7 +20,7 @@ class User(db.Model):
     key = db.Column(db.String(255), nullable=False)
     user = db.Column(db.String(320), unique=True, nullable=False)
     bio = db.Column(db.Text, nullable=False, default="")
-    created = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
 
     def set_password(self, password: str) -> None:
         self.key = ph.hash(password)
@@ -41,14 +40,14 @@ class Blog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     userID = db.Column(db.Integer, nullable=False)
     content = db.Column(db.Text, nullable=False)
-    created = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
 
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     blogID = db.Column(db.Integer, nullable=False)
     userID = db.Column(db.Integer, nullable=False)
     content = db.Column(db.Text, nullable=False)
-    created = db.Column(db.DateTime, default=time.time())
+    created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
 
 with app.app_context():
     db.create_all()
@@ -212,7 +211,6 @@ def profile(user_id):
 
     blogs = Blog.query.filter_by(userID=user.id).order_by(Blog.created.desc()).all()
     return render_template("profile.html", user=user, blogs=blogs)
-
 
 if __name__ == "__main__":
     app.run(debug=True)
