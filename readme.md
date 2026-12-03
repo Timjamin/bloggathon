@@ -9,11 +9,11 @@ feature list:
 -  [X] flask backend w/ jinja2 temps
 - [ ] Navigation routes to all pages
 - CRUD Routes for:
-    - [ ] blog posts
-    - [ ] comments
-    - [ ] users
+    - [x] blog posts
+    - [X] comments
+    - [X] users (completed if bio counts)
 - [X] comment field
-- [ ] displaying comments alongside posts
+- [x] displaying comments alongside posts
 - [X] Sign in / registration system
 - [ ] logout button
 - [ ] Relationships between tables as appropriate

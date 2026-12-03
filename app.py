@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
+import time
 import secrets
 
 app = Flask(__name__)
@@ -164,13 +165,18 @@ def view_post(blog_id):
         db.session.commit()
         return redirect(url_for("view_post", blog_id=blog.id))
 
-    comments = Comment.query.filter_by(blogID=blog.id).order_by(Comment.created.asc()).all()
+    comments = Comment.query.filter_by(blogID=blog.id).order_by(Comment.created.desc(), Comment.id.desc()).all()
     author = db.session.get(User, blog.userID)
+    comment_authors = {
+        comment.id: db.session.get(User, comment.userID)
+        for comment in comments
+    }
     return render_template(
         "view_post.html",
         blog=blog,
         author=author,
         comments=comments,
+        comment_authors=comment_authors,
         logged_in=bool(session.get("user_id")),
     )
 
@@ -188,6 +194,33 @@ def delete_post(blog_id):
     db.session.commit()
     return redirect(url_for("home"))
 
+@app.route("/edit_post/<int:blog_id>", methods=["GET", "POST"])
+def edit_post(blog_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return "You must be logged in to edit a post", 401
+
+    blog = Blog.query.get_or_404(blog_id)
+    if blog.userID != user_id:
+        return "You are not the owner of this post", 403
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+        if not title:
+            return "Post title cannot be empty", 400
+        if len(title) > 200:
+            return "Post title must be 200 characters or fewer", 400
+        if not content:
+            return "Post cannot be empty", 400
+
+        blog.title = title
+        blog.content = content
+        db.session.commit()
+        return redirect(url_for("view_post", blog_id=blog.id))
+
+    return render_template("edit_post.html", blog=blog)
+
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
 def delete_comment(comment_id): 
     user_id = session.get("user_id")
@@ -201,6 +234,49 @@ def delete_comment(comment_id):
     db.session.delete(comment)
     db.session.commit()
     return redirect(url_for("view_post", blog_id=comment.blogID))
+
+@app.route("/edit_comment/<int:comment_id>", methods=["POST"])
+def edit_comment(comment_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return "You must be logged in to edit a comment", 401
+
+    comment = Comment.query.get_or_404(comment_id)
+    if comment.userID != user_id:
+        return "You are not the owner of this comment", 403
+
+    content = request.form.get("content", "").strip()
+    if not content:
+        return "Comment cannot be empty", 400
+
+    comment.content = content
+    db.session.commit()
+    return redirect(url_for("view_post", blog_id=comment.blogID))
+
+@app.route("/delete_account", methods=["POST"])
+def delete_account():
+    user_id = session.get("user_id")
+    if not user_id:
+        return "You must be logged in to delete your account", 401
+
+    user = db.session.get(User, user_id)
+    if not user:
+        session.pop("user_id", None)
+        return redirect(url_for("home"))
+
+    user_blogs = Blog.query.filter_by(userID=user.id).all()
+    blog_ids = [blog.id for blog in user_blogs]
+
+    if blog_ids:
+        Comment.query.filter(Comment.blogID.in_(blog_ids)).delete(synchronize_session=False)
+
+    Comment.query.filter_by(userID=user.id).delete(synchronize_session=False)
+    Blog.query.filter_by(userID=user.id).delete(synchronize_session=False)
+    db.session.delete(user)
+    db.session.commit()
+
+    session.pop("user_id", None)
+    return redirect(url_for("home"))
 
 @app.route("/profile/<int:user_id>", methods=["GET", "POST"])
 def profile(user_id):

@@ -8,6 +8,11 @@
             <textarea id="bio" name="bio" maxlength="500" rows="4">{{ user.bio or "" }}</textarea>
             <button type="submit">Save bio</button>
         </form>
+        <form action="{{ url_for('delete_account') }}" method="post">
+            <button type="submit" onclick="return confirm('Delete your account and all of your posts and comments?');">
+                Delete account
+            </button>
+        </form>
     {% endif %}
     <h2>Posts</h2>
     <ul>
@@ -15,6 +20,9 @@
             <li>
                 <a href="{{ url_for('view_post', blog_id=blog.id) }}">{{ blog.title | truncate(80, true) }}</a>
                 {% if nav_user and nav_user.id == user.id %}
+                    <form action="{{ url_for('edit_post', blog_id=blog.id) }}" method="get" style="display: inline;">
+                        <button type="submit">Edit</button>
+                    </form>
                     <form action="{{ url_for('delete_post', blog_id=blog.id) }}" method="post" style="display: inline;">
                         <button type="submit">Delete</button>
                     </form>
