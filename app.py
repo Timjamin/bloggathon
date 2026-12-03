@@ -119,7 +119,7 @@ def register():
 
     return render_template("register.html")
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.pop("user_id", None)
     return redirect(url_for("home"))
