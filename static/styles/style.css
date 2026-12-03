@@ -1,0 +1,94 @@
+:root {
+  --paper: #9999ff;
+  --box: #ebe8ff;
+  --ink: #1c0a3e;
+  --muted: #4b3d7a;
+  --rule: #330099;
+  --soft-rule: #b3aade;
+  --link: #0000b0;
+  --visited: #5a1a8a;
+  --hover: #a30000;
+  --checker-square-size: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    font: 17px/1.7 Verdana, Georgia, "Times New Roman", serif;
+}
+
+body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(45deg, var(--box) 25%, transparent 25%, transparent 75%, var(--box) 75%, var(--box)),
+        linear-gradient(45deg, var(--box) 25%, transparent 25%, transparent 75%, var(--box) 75%, var(--box));
+    background-position: 0 0, var(--checker-square-size) var(--checker-square-size);
+    background-size:
+        calc(var(--checker-square-size) + var(--checker-square-size))
+        calc(var(--checker-square-size) + var(--checker-square-size));
+}
+
+.wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: calc(100% - 40px);
+  max-width: 1080px;
+  margin: 20px auto 10px;
+}
+
+.navbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.navbar-brand {
+  margin: 0;
+}
+
+.navbar-divider {
+  height: 1.7em;
+  border-left: 2px solid var(--rule);
+}
+
+.navbar-account {
+  display: flex;
+  gap: 16px;
+}
+
+.box {
+  background: var(--box);
+  border: 3px solid var(--rule);
+  outline: 3px double var(--rule);
+  outline-offset: 4px;
+  padding: 18px 20px;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.left {
+  order: -1;
+  flex: 0 0 200px;
+  width: 200px;
+}
+
+.right {
+  flex: 0 0 220px;
+  width: 220px;
+  position: sticky;
+  top: 20px;
+}

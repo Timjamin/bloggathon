@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Blog post</h1>
+    <p>{{ blog.content }}</p>
+    <p>Author: {{ author.user if author else "Unknown user" }}</p>
+    <p>Created at: {{ blog.created }}</p>
+
+    {% if session.get('user_id') == blog.userID %}
+        <form method="POST" action="{{ url_for('delete_post', blog_id=blog.id) }}" style="display:inline;">
+            <button type="submit">Delete</button>
+        </form>
+    {% endif %}
+{% endblock content %}

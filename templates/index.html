@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>hello and welcome to bloggathon!</h1>
+    <h2>Users</h2>
+    <ul>
+        {% for listed_user in users %}
+            <li><a href="{{ url_for('profile', user_id=listed_user.id) }}">{{ listed_user.user }}</a></li>
+        {% else %}
+            <li>No users have registered yet.</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

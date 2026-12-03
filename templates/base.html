@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bloggathon</title>
+    <link
+      rel="stylesheet"
+      href="{{url_for('static', filename='styles/style.css')}}"
+    />
+</head>
+<body>
+    <nav class="box navbar" aria-label="Main navigation">
+        <div class="navbar-brand-group">
+            <h1 class="navbar-brand">
+                <a href="{{ url_for('home') }}">bloggathon!</a>
+            </h1>
+            {% if nav_user %}
+                <span class="navbar-divider" aria-hidden="true"></span>
+                <a href="{{ url_for('post') }}">post</a>
+            {% endif %}
+        </div>
+        <div class="navbar-account">
+            {% if nav_user %}
+                <a href="{{ url_for('profile', user_id=nav_user.id) }}">{{ nav_user.user }}</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Sign in</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="wrap">
+        <aside class="box left">
+            {% if user is defined %}
+                <h2>{{ user.user }}</h2>
+                <p>{{ user.bio or "No bio yet." }}</p>
+            {% else %}
+                <h2>Site stats</h2>
+                <ul>
+                    <li>Blogposts: {{ site_stats.blogposts }}</li>
+                    <li>Users: {{ site_stats.users }}</li>
+                </ul>
+            {% endif %}
+        </aside>
+        <main class="box main">
+            {% block content %} {% endblock content %}
+        </main>
+        <aside class="box right">
+            <h2>recent blogposts:</h2>
+            <ul>
+                {% for blog in recent_blogs %}
+                    <li>
+                        <a href="{{ url_for('view_post', blog_id=blog.id) }}">{{ blog.title }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </aside>
+    </div>
+</body>
+</html>
