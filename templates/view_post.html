@@ -2,9 +2,9 @@
 
 {% block content %}
     <h1>{{ blog.title }}</h1>
-    <p>{{ blog.content }}</p>
-    <p>Author: {{ author.user if author else "Unknown user" }}</p>
+    <p>By: <a href="{{ url_for('profile', user_id=blog.author.id) }}"> {{ blog.author.user if blog.author else "Unknown user" }}</a></p>
     <p>Created at: {{ blog.created }}</p>
+    <p>{{ blog.content }}</p>
 
     {% if session.get('user_id') == blog.userID %}
         <form method="GET" action="{{ url_for('edit_post', blog_id=blog.id) }}" style="display:inline;">
@@ -30,11 +30,10 @@
     <hr>
 
     {% for comment in comments %}
-        {% set comment_author = comment_authors[comment.id] %}
         <article>
             <p>
-                {% if comment_author %}
-                    <a href="{{ url_for('profile', user_id=comment_author.id) }}">{{ comment_author.user }}</a>
+                {% if comment.author %}
+                    <a href="{{ url_for('profile', user_id=comment.author.id) }}">{{ comment.author.user }}</a>
                 {% else %}
                     Unknown user
                 {% endif %}

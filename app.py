@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import inspect, text
+from sqlalchemy import event, inspect, text
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 import time
@@ -22,6 +22,8 @@ class User(db.Model):
     user = db.Column(db.String(320), unique=True, nullable=False)
     bio = db.Column(db.Text, nullable=False, default="")
     created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
+    blogs = db.relationship("Blog", back_populates="author", cascade="all, delete-orphan")
+    comments = db.relationship("Comment", back_populates="author", cascade="all, delete-orphan")
 
     def set_password(self, password: str) -> None:
         self.key = ph.hash(password)
@@ -39,17 +41,21 @@ class User(db.Model):
 
 class Blog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    userID = db.Column(db.Integer, nullable=False)
+    userID = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False)
     title = db.Column(db.String(200), nullable=False, default="Untitled")
     content = db.Column(db.Text, nullable=False)
     created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
+    author = db.relationship("User", back_populates="blogs")
+    comments = db.relationship("Comment", back_populates="blog", cascade="all, delete-orphan")
 
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    blogID = db.Column(db.Integer, nullable=False)
-    userID = db.Column(db.Integer, nullable=False)
+    blogID = db.Column(db.Integer, db.ForeignKey("blog.id", ondelete="CASCADE"), nullable=False)
+    userID = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="CASCADE"), nullable=False)
     content = db.Column(db.Text, nullable=False)
     created = db.Column(db.Integer, nullable=False, default=lambda: int(time.time()))
+    blog = db.relationship("Blog", back_populates="comments")
+    author = db.relationship("User", back_populates="comments")
 
 with app.app_context():
     db.create_all()
@@ -166,17 +172,10 @@ def view_post(blog_id):
         return redirect(url_for("view_post", blog_id=blog.id))
 
     comments = Comment.query.filter_by(blogID=blog.id).order_by(Comment.created.desc(), Comment.id.desc()).all()
-    author = db.session.get(User, blog.userID)
-    comment_authors = {
-        comment.id: db.session.get(User, comment.userID)
-        for comment in comments
-    }
     return render_template(
         "view_post.html",
         blog=blog,
-        author=author,
         comments=comments,
-        comment_authors=comment_authors,
         logged_in=bool(session.get("user_id")),
     )
 
@@ -264,14 +263,6 @@ def delete_account():
         session.pop("user_id", None)
         return redirect(url_for("home"))
 
-    user_blogs = Blog.query.filter_by(userID=user.id).all()
-    blog_ids = [blog.id for blog in user_blogs]
-
-    if blog_ids:
-        Comment.query.filter(Comment.blogID.in_(blog_ids)).delete(synchronize_session=False)
-
-    Comment.query.filter_by(userID=user.id).delete(synchronize_session=False)
-    Blog.query.filter_by(userID=user.id).delete(synchronize_session=False)
     db.session.delete(user)
     db.session.commit()
 
