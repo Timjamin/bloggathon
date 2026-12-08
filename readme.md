@@ -1,3 +1,6 @@
+
+once the server is up, visit the blog which is in the DB committed to this repo at http://127.0.0.1:5000/post/1 to read the blog part of this submission. 
+---
 # bloggathon site
 
 known problems with the site (that im not gonna fix):
